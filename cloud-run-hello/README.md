@@ -33,6 +33,8 @@ curl https://hello-service-xxxxxxxxxx-nw.a.run.app
 ```
 
 4. **Clean Up:**
+Because Cloud Run scales to zero when no requests arrive, keeping the service deployed incurs virtually no compute cost. However, to delete the service and avoid any Artifact Registry storage charges:
+
 ```bash
 gcloud run services delete hello-service --region europe-west2
 ```
