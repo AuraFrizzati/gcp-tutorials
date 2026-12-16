@@ -18,7 +18,21 @@ gcloud run deploy hello-service \
   --allow-unauthenticated
 ```
 
-3. **Clean Up:**
+3. **Verify your deployment:**
+Once the command finishes, gcloud prints your live HTTPS service URL:
+
+```
+Service [hello-service] revision [hello-service-00001-abc] has been deployed and is serving 100 percent of traffic.
+Service URL: https://hello-service-xxxxxxxxxx-nw.a.run.app
+```
+
+Test it with `curl`:
+```bash
+curl https://hello-service-xxxxxxxxxx-nw.a.run.app
+# Output: Hello, World! Running on Cloud Run.
+```
+
+4. **Clean Up:**
 ```bash
 gcloud run services delete hello-service --region europe-west2
 ```
