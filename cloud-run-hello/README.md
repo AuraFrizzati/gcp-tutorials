@@ -1,4 +1,4 @@
-# 01 — Deploy Your First App to Google Cloud Run
+# Deploy Your First App to Google Cloud Run
 
 Minimal Python/Flask web service packaged for serverless deployment on Google Cloud Run.
 
