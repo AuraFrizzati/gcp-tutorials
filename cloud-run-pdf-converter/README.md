@@ -98,7 +98,7 @@ gcloud run deploy ${SERVICE_NAME} \
 Save the deployed service URL for later:
 
 ```bash
-export SERVICE_URL=$(gcloud run services describe${SERVICE_NAME} \
+export SERVICE_URL=$(gcloud run services describe ${SERVICE_NAME} \
   --region ${REGION} \
   --format="value(status.url)")
 
