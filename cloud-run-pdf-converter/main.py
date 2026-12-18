@@ -54,7 +54,7 @@ async def handle_pubsub(request: Request):
                 "convert-to",
                 "pdf",
                 "--outdir",
-                str(tmp_dir)
+                str(tmp_dir),
                 str(input_path)
             ],
             check=True
