@@ -34,6 +34,8 @@
 3. A **Pub/Sub push subscription** sends an authenticated HTTP `POST` request to **Cloud Run**.
 4. The **FastAPI** app downloads the file to `/tmp`, runs LibreOffice in headless mode to convert it to PDF, uploads the result to the **processed** bucket, and cleans up `/tmp`.
 
+For more details about the architecture and the resources used see [architecture_and_components](gcp-tutorials/cloud-run-pdf-converter/architecture_and_components.md) 
+
 ---
 
 ## Prerequisites
