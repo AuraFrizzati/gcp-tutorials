@@ -2,7 +2,7 @@
 
 ![Cloud Run PDF Converter Architecture](assets/banner_cr_pdf_converter.jpeg)
 
-- This tutorial was adapted from Google Skills: [Build a Serverless App with Cloud Run that Creates PDF Files](https://www.skills.google/paths/19/course_templates/741/labs/592444). A change I decided to make was to create the application to package within the container image using **Python FastAPI** rather than Node.js.
+- This tutorial was adapted from Google Skills: [Build a Serverless App with Cloud Run that Creates PDF Files](https://www.skills.google/paths/19/course_templates/741/labs/592444). A change I decided to make was using **Python FastAPI** rather than Node.js to create the application to package within the container image run via Cloud Run.
 
 - Converting uploaded documents (like `.docx` or `.odt`) into PDFs automatically is a  **serverless** use case. Instead of maintaining a virtual machine running **LibreOffice** 24/7, you can package LibreOffice inside a **Docker container**, deploy it to **Cloud Run**, and trigger it automatically whenever a file lands in **Cloud Storage**.
 
