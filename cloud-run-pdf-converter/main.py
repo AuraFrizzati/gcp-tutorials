@@ -71,6 +71,10 @@ async def handle_pubsub(request: Request):
 
         logger.info(f"Uploaded gs://{dest_bucket_name}/{dest_blob_name}")
 
+        # Delete the original file from the upload bucket
+        src_blob.delete()
+        logger.info(f"Deleted gs://{src_bucket_name}/{src_blob_name}")
+
         # Clean up /tmp (Cloud Run stores /tmp in memory)
         input_path.unlink(missing_ok=True)
         pdf_path.unlink(missing_ok=True)
