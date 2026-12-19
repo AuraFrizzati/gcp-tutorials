@@ -1,6 +1,6 @@
 # Build a Serverless PDF Converter on Google Cloud Run with Python and FastAPI
 
-![Cloud Run PDF Converter Architecture](/gcp-tutorials/cloud-run-pdf-converter/assets/banner_cr_pdf_converter.jpeg)
+![Cloud Run PDF Converter Architecture](assets/banner_cr_pdf_converter.jpeg)
 
 - This tutorial was adapted from Google Skills: [Build a Serverless App with Cloud Run that Creates PDF Files](https://www.skills.google/paths/19/course_templates/741/labs/592444). A change I decided to make was to create the application to package within the container image using **Python FastAPI** rather than Node.js.
 
@@ -34,7 +34,7 @@
 3. A **Pub/Sub push subscription** sends an authenticated HTTP `POST` request to **Cloud Run**.
 4. The **FastAPI** app downloads the file to `/tmp`, runs LibreOffice in headless mode to convert it to PDF, uploads the result to the **processed** bucket, and cleans up `/tmp`.
 
-For more details about the architecture and the resources used see [architecture_and_components](gcp-tutorials/cloud-run-pdf-converter/architecture_and_components.md) 
+For more details about the architecture and the resources used see [architecture_and_components](architecture_and_components.md) 
 
 ---
 
