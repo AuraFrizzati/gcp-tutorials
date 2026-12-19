@@ -9,8 +9,7 @@
 - Because Cloud Run scales to zero when idle, you only pay for the few seconds it takes to convert each file.
 
 ## Video Walkthrough
-[![How Event-Driven Serverless Pipelines Work (Google Cloud Run + Pub/Sub)](https://img.youtube.com/vi/bQxBsD1YPfw/0.jpg)](https://youtube.com/shorts/bQxBsD1YPfw)
-
+[![How Event Driven Serverless Pipelines Work (Google Cloud Run + Pub/Sub)](https://markdown-videos-api.jorgenkh.no/youtube/bQxBsD1YPfw)](https://youtu.be/bQxBsD1YPfw)
 ### Objectives
 
 - Convert a Python Fast API application to a container
