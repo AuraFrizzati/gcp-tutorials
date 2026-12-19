@@ -53,8 +53,7 @@ async def handle_pubsub(request: Request):
             [
                 "libreoffice",
                 "--headless",
-                "convert-to",
-                "pdf",
+                "--convert-to", "pdf",
                 "--outdir",
                 str(tmp_dir),
                 str(input_path)
