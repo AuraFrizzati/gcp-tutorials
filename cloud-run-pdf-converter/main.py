@@ -46,7 +46,7 @@ async def handle_pubsub(request: Request):
         input_path = tmp_dir / Path(src_blob_name).name
         src_bucket = storage_client.bucket(src_bucket_name)
         src_blob = src_bucket.blob(src_blob_name)
-        src_blob_name.download_to_filename(str(input_path))
+        src_blob.download_to_filename(str(input_path))
 
         # Convert to pdf using LibreOffice
         subprocess.run(
