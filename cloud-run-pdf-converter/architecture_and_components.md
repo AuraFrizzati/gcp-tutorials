@@ -1,5 +1,7 @@
 # Architecture and components
 
+## Architecture diagram
+
 ```mermaid
 flowchart LR
     %% Styling
@@ -56,3 +58,15 @@ flowchart LR
     AR -->|Deploy revision| CR
 
 ```
+
+## Services' Breakdown
+
+- **Cloud storage** (**input/output buckets**): it stores the incoming documents (`.docx`) in an Upload Bucket  and the converted `.pdf` files in a separate processed bucket. Separating the buckets prevents infinite notification loops where writing the output pdfs re-triggers the converter
+- **Cloud Pub/Sub** (Topic, Push Subscription, Dead letter Topic):
+    - **Topic**: receives an event notification automatically whenever a new object is finalised in the upload bucket
+    - **Push Subscription**: forwards the event metadata as an HTTP `POST` request to the Cloud Run endpoint
+    - **Dead Letter Topic (DLT)**: captures messages that repeatedly fail delivery or processing (e.g. a corrupted file that crashes the conversion container), so they don't block the queue or retry indefinitely
+- **IAM** & **Service Accounts**: keeps the Cloud Run service private (no unauthenticated public access). A dedicated service account is granted `roles/run.invoker` on the Cloud Run service, allowing the Pub/Sub push subscription to generate and attach a signed OIDC token to its requests.
+    - **OIDC token**: the ID token issued by OpenID Connect (OIDC), a JSON Web Token (JWT) that proves a user (or workload) authenticated and carries identity claims 
+- **Cloud Build** & **Artifact Registry**: packages the application code and system dependencies (like LibreOffice for headless document conversion) into a Docker container image and stores it in Artifact Registry
+- **Cloud Run**: runs the serverless container. On each Pub/Sub push, it downloads the source file to /tmp (in-memory filesystem), converts it into pdf, uploads the result to the processed bucket and deletes the original file from the upload bucket
