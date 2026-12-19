@@ -14,6 +14,8 @@ logger = logging.getLogger(__name__)
 app = FastAPI()
 storage_client = storage.Client()
 
+PROCESSED_BUCKET = os.environ.get("PROCESSED_BUCKET", "")
+
 @app.post("/")
 async def handle_pubsub(request: Request):
     """Receives HTTP POST requests (including Pub/Sub push messages)."""

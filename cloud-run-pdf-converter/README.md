@@ -51,6 +51,8 @@ export SERVICE_NAME="pdf-converter"
 export TOPIC_NAME="new-doc"
 export SUB_NAME="pdf-conv-sub"
 export INVOKER_SA="pubsub-cloud-run-invoker"
+export DLT_TOPIC="${TOPIC_NAME}-dlt"
+export DLT_SUB="${SUB_NAME}-dlt-sub"
 ```
 
 Enable the required APIs:
@@ -180,7 +182,37 @@ gcloud pubsub subscriptions create ${SUB_NAME} \
   --push-endpoint=${SERVICE_URL} \
   --push-auth-service-account=${INVOKER_SA}@${PROJECT_ID}.iam.gserviceaccount.com \
   --ack-deadline=600
+  --max-delivery-attempts=5
 ```
+
+Create a dead-letter topic and a pull subscription to inspect failures
+
+```bash
+gcloud pubsub topics create ${DLT_TOPIC}
+
+# Attach a pull subscription so dead-lettered messages aren't dropped
+gcloud pubsub subscriptions create ${DLT_SUB} --topic=${DLT_TOPIC} 
+```
+
+Grant the Pub/Sub service agent the required permissions. 
+- Pub/Sub needs permission to publish failed messages to the DLT and acknowledge them on your main subscription:
+
+```bash
+export PUBSUB_SA="service-${PROJECT_NUMBER}@gcp-sa-pubsub.iam.gserviceaccount.com"
+
+# Allow Pub/Sub to publish to the dead-letter topic
+gcloud pubsub topics add-iam-policy-binding ${DLT_TOPIC} \
+  --member="serviceAccount:${PUBSUB_SA}" \
+  --role="roles/pubsub.publisher"
+
+# Allow Pub/Sub to acknowledge messages on the main subscription
+gcloud pubsub subscriptions add-iam-policy-binding ${SUB_NAME} \
+  --member="serviceAccount:${PUBSUB_SA}" \
+  --role="roles/pubsub.subscriber"
+```
+
+Attach the dead-letter policy to your existing push subscription
+
 
 ---
 
@@ -203,6 +235,23 @@ You should see `sample.pdf`. If anything goes wrong, inspect the Cloud Run logs:
 ```bash
 gcloud run services logs read ${SERVICE_NAME} --region=${REGION} --limit=20
 ```
+
+---
+
+## Bonus: Replay the message from the DLT (Dead Letter topic)
+
+Grab the message body from the DLT subscription and publish it back to new-doc
+
+```bash
+MSG_DATA=$(gcloud pubsub subscriptions pull pdf-conv-sub-dlt-sub \
+  --limit=1 \
+  --format="value(message.data)" \
+  --project=gcp-tutorials-518120)
+
+gcloud pubsub topics publish new-doc \
+  --message="$MSG_DATA" \
+  --project=gcp-tutorials-518120
+  ```
 
 ---
 
