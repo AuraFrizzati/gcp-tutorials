@@ -1,6 +1,6 @@
 # Build a Serverless PDF Converter on Google Cloud Run with Python and FastAPI
 
-![Cloud Run PDF Converter Architecture](./assets/banner.jpg)
+![Cloud Run PDF Converter Architecture](/assets/banner_cr_pdf_converter.jpeg)
 
 - This tutorial was adapted from Google Skills: [Build a Serverless App with Cloud Run that Creates PDF Files](https://www.skills.google/paths/19/course_templates/741/labs/592444). A change I decided to make was to create the application to package within the container image using **Python FastAPI** rather than Node.js.
 
