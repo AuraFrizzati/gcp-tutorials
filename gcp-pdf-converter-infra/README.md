@@ -40,6 +40,8 @@ gcloud services enable \
     artifactregistry.googleapis.com \
     pubsub.googleapis.com \
     storage.googleapis.com \
+    iam.googleapis.com \
+    cloudresourcemanager.googleapis.com \
     --project="${PROJECT_ID}"
 ```
 
@@ -49,9 +51,11 @@ gcloud services enable \
 
 Before running the pipelines, give the Cloud Build service account permission to deploy Cloud Run, Pub/Sub, Storage, and IAM bindings **inside this project only** (no billing access):
 
+> **Note:** Older projects use `${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com`, while newer projects / regional builds default to `${PROJECT_NUMBER}-compute@developer.gserviceaccount.com`. Grant the roles below to whichever service account your Cloud Build runs as (if unsure, you can bind both or check your build log).
+
 ```bash
 export PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format="value(projectNumber)")
-export CB_SA="${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com"
+export CB_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
 
 gcloud projects add-iam-policy-binding $PROJECT_ID \
     --member="serviceAccount:${CB_SA}" \

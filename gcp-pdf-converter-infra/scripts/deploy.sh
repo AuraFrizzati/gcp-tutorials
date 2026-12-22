@@ -35,8 +35,7 @@ if ! gcloud pubsub topics describe "$TOPIC" --project="$PROJECT" >/dev/null 2>&1
 fi
 
 # --- 3. Grant GCS Service Agent Publish Permission ---
-PROJECT_NUM=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
-GCS_SA="service-${PROJECT_NUM}@gs-project-accounts.iam.gserviceaccount.com"
+GCS_SA=$(gcloud storage service-agent --project="$PROJECT")
 gcloud pubsub topics add-iam-policy-binding "$TOPIC" \
   --project="$PROJECT" \
   --member="serviceAccount:${GCS_SA}" \
