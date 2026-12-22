@@ -43,5 +43,5 @@ steps:
         apt-get update -qq && apt-get install -y -qq wget >/dev/null
         wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
         chmod +x /usr/local/bin/yq
-        chmod +x scripts/deploy.sh
+        chmod +x gcp-pdf-converter-infra/scripts/deploy.sh
         ./gcp-pdf-converter-infra/scripts/deploy.sh "${_CONFIG}"
