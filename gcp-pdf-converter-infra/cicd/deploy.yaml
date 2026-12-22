@@ -1,0 +1,47 @@
+substitutions:
+  _REGION: europe-west2
+  _REPO: pdf-converter-repo
+  _IMAGE: pdf-converter
+  _CONFIG: config/dev.yaml
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  # 1. Ensure Artifact Registry repo exists in europe-west2
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        if ! gcloud artifacts repositories describe "${_REPO}" --location="${_REGION}" --project="$PROJECT_ID" >/dev/null 2>&1; then
+          gcloud artifacts repositories create "${_REPO}" \
+            --repository-format=docker \
+            --location="${_REGION}" \
+            --project="$PROJECT_ID"
+        fi
+
+  # 2. Build & push Docker image to europe-west2
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:latest'
+      - './app'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:latest'
+
+  # 3. Install yq and run deploy.sh
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        apt-get update -qq && apt-get install -y -qq wget >/dev/null
+        wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+        chmod +x /usr/local/bin/yq
+        chmod +x scripts/deploy.sh
+        ./scripts/deploy.sh "${_CONFIG}"

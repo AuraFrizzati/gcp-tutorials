@@ -1,0 +1,20 @@
+project_id: "gcp-pdf-converter-infra"
+location: "europe-west2"
+
+artifact_registry:
+  repo_name: "pdf-converter-repo"
+  image_name: "pdf-converter"
+
+cloud_run:
+  service_name: "pdf-converter"
+  memory: "1Gi"
+  max_instances: 1
+  invoker_sa: "pubsub-cloud-run-invoker"
+
+storage:
+  upload_bucket: "pdf-converter-upload"
+  processed_bucket: "pdf-converter-download"
+
+pubsub:
+  topic: "new-doc"
+  subscription: "pdf-conv-sub"
