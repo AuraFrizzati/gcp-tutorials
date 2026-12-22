@@ -59,6 +59,8 @@ export SUB_NAME="pdf-conv-sub"
 export INVOKER_SA="pubsub-cloud-run-invoker"
 export DLT_TOPIC="${TOPIC_NAME}-dlt"
 export DLT_SUB="${SUB_NAME}-dlt-sub"
+export REPO_NAME="pdf-converter-repo"
+export IMAGE_URI="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO_NAME}/${SERVICE_NAME}:latest"
 ```
 
 Enable the required APIs:
@@ -85,17 +87,28 @@ Create a new directory for the project (`cloud-run-pdf-converter`) and add three
 
 ## Step 2: Build and Deploy to Cloud Run
 
+Create a Docker repository specifically in europe-west2
+
+```bash
+gcloud artifacts repositories create ${REPO_NAME} \
+  --repository-format=docker \
+  --location=${REGION} \
+  --description="Docker repository for Cloud Run PDF converter"
+```
+
 Build the container image with Cloud Build:
 
 ```bash
-gcloud builds submit --tag gcr.io/${PROJECT_ID}/${SERVICE_NAME}
+gcloud builds submit \
+  --region=${REGION} \
+  --tag ${IMAGE_URI}
 ```
 
 Deploy it to Cloud Run with authentication required (`--no-allow-unauthenticated`) and enough memory for LibreOffice (`1Gi`):
 
 ```bash
 gcloud run deploy ${SERVICE_NAME} \
-  --image gcr.io/${PROJECT_ID}/${SERVICE_NAME} \
+  --image ${IMAGE_URI} \
   --region ${REGION} \
   --no-allow-unauthenticated \
   --memory=1Gi \
