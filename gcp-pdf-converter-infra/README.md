@@ -6,6 +6,7 @@ All resources (including **Artifact Registry**, **Cloud Run**, **Cloud Storage**
 
 ## Folder Structure
 
+```
 gcp-pdf-converter-infra/
 ├── app/                   # FastAPI + LibreOffice app and Dockerfile
 ├── cicd/
@@ -17,6 +18,7 @@ gcp-pdf-converter-infra/
 │   ├── deploy.sh          # Idempotent create/update script
 │   └── destroy.sh         # Tears down all resources inside the project
 └── README.md
+```
 
 ---
 
@@ -29,15 +31,17 @@ Because Cloud Build should **not** have billing permissions (principle of least 
 3. Update `config/dev.yaml` so `project_id`, `upload_bucket`, and `processed_bucket` match your new Project ID.
 4. Enable the required APIs in **Cloud Shell** (or your local terminal with `gcloud`):
 
-    export PROJECT_ID="your-new-project-id"
+```bash
+export PROJECT_ID="your-new-project-id"
 
-    gcloud services enable \
-      cloudbuild.googleapis.com \
-      run.googleapis.com \
-      artifactregistry.googleapis.com \
-      pubsub.googleapis.com \
-      storage.googleapis.com \
-      --project="${PROJECT_ID}"
+gcloud services enable \
+    cloudbuild.googleapis.com \
+    run.googleapis.com \
+    artifactregistry.googleapis.com \
+    pubsub.googleapis.com \
+    storage.googleapis.com \
+    --project="${PROJECT_ID}"
+```
 
 ---
 
@@ -45,17 +49,19 @@ Because Cloud Build should **not** have billing permissions (principle of least 
 
 Before running the pipelines, give the Cloud Build service account permission to deploy Cloud Run, Pub/Sub, Storage, and IAM bindings **inside this project only** (no billing access):
 
-    export PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format="value(projectNumber)")
-    export CB_SA="${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com"
+```bash
+export PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format="value(projectNumber)")
+export CB_SA="${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com"
 
-    gcloud projects add-iam-policy-binding $PROJECT_ID \
-      --member="serviceAccount:${CB_SA}" \
-      --role="roles/editor"
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+    --member="serviceAccount:${CB_SA}" \
+    --role="roles/editor"
 
-    # Needed so deploy.sh can bind roles/run.invoker and roles/pubsub.publisher
-    gcloud projects add-iam-policy-binding $PROJECT_ID \
-      --member="serviceAccount:${CB_SA}" \
-      --role="roles/iam.securityAdmin"
+# Needed so deploy.sh can bind roles/run.invoker and roles/pubsub.publisher
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+    --member="serviceAccount:${CB_SA}" \
+    --role="roles/iam.securityAdmin"
+```
 
 ---
 
@@ -85,7 +91,6 @@ You can run the pipelines manually via `gcloud`, or wire them up to GitHub using
 5. **Location:** `gcp-pdf-converter-infra/cicd/destroy.yaml`
 6. Click **Create**.
 
-> **Note:** Because Cloud Build checks out the root of `gcp-tutorials`, each step in `cicd/deploy.yaml` and `cicd/destroy.yaml` should include `dir: 'gcp-pdf-converter-infra'` so relative paths (`./app`, `scripts/deploy.sh`, `config/dev.yaml`) resolve properly.
 
 ---
 
@@ -93,11 +98,13 @@ You can run the pipelines manually via `gcloud`, or wire them up to GitHub using
 
 From the root of `gcp-tutorials`:
 
-    # Deploy everything in europe-west2
-    gcloud builds submit --region=europe-west2 --config=gcp-pdf-converter-infra/cicd/deploy.yaml
+```bash
+# Deploy everything in europe-west2
+gcloud builds submit --region=europe-west2 --config=gcp-pdf-converter-infra/cicd/deploy.yaml
 
-    # Destroy all resources inside the project
-    gcloud builds submit --region=europe-west2 --config=gcp-pdf-converter-infra/cicd/destroy.yaml
+# Destroy all resources inside the project
+gcloud builds submit --region=europe-west2 --config=gcp-pdf-converter-infra/cicd/destroy.yaml
+```
 
 ---
 
