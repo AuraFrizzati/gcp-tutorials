@@ -32,7 +32,7 @@ Because Cloud Build should **not** have billing permissions (principle of least 
 4. Enable the required APIs in **Cloud Shell** (or your local terminal with `gcloud`):
 
 ```bash
-export PROJECT_ID="your-new-project-id"
+export PROJECT_ID="gcp-pdf-converter-infra"
 
 gcloud services enable \
     cloudbuild.googleapis.com \
