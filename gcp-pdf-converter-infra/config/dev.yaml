@@ -12,8 +12,8 @@ cloud_run:
   invoker_sa: "pubsub-cloud-run-invoker"
 
 storage:
-  upload_bucket: "pdf-converter-upload"
-  processed_bucket: "pdf-converter-download"
+  upload_bucket: "gcp-pdf-converter-infra-pdf-converter-upload"
+  processed_bucket: "gcp-pdf-converter-infra-pdf-converter-download"
 
 pubsub:
   topic: "new-doc"

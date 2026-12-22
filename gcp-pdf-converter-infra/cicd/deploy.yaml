@@ -1,47 +1,52 @@
 substitutions:
-  _REGION: europe-west2
-  _REPO: pdf-converter-repo
-  _IMAGE: pdf-converter
   _CONFIG: gcp-pdf-converter-infra/config/dev.yaml
 
 options:
   logging: CLOUD_LOGGING_ONLY
 
 steps:
-  # 1. Ensure Artifact Registry repo exists in europe-west2
-  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
-    entrypoint: 'bash'
-    args:
-      - '-ceu'
-      - |
-        if ! gcloud artifacts repositories describe "${_REPO}" --location="${_REGION}" --project="$PROJECT_ID" >/dev/null 2>&1; then
-          gcloud artifacts repositories create "${_REPO}" \
-            --repository-format=docker \
-            --location="${_REGION}" \
-            --project="$PROJECT_ID"
-        fi
-
-  # 2. Build & push Docker image to europe-west2
-  - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - 'build'
-      - '-t'
-      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:latest'
-      - './gcp-pdf-converter-infra/app'
-
-  - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - 'push'
-      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_IMAGE}:latest'
-
-  # 3. Install yq and run deploy.sh
+  # 1. Install yq, read config, and ensure Artifact Registry repo exists
   - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
     entrypoint: 'bash'
     args:
       - '-ceu'
       - |
         apt-get update -qq && apt-get install -y -qq wget >/dev/null
-        wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
-        chmod +x /usr/local/bin/yq
+        mkdir -p /workspace/.bin
+        wget -qO /workspace/.bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+        chmod +x /workspace/.bin/yq
+        export PATH="/workspace/.bin:$$PATH"
+
+        PROJECT=$$(yq '.project_id' "${_CONFIG}")
+        LOCATION=$$(yq '.location' "${_CONFIG}")
+        REPO=$$(yq '.artifact_registry.repo_name' "${_CONFIG}")
+        IMAGE=$$(yq '.artifact_registry.image_name' "${_CONFIG}")
+
+        if ! gcloud artifacts repositories describe "$$REPO" --location="$$LOCATION" --project="$$PROJECT" >/dev/null 2>&1; then
+          gcloud artifacts repositories create "$$REPO" \
+            --repository-format=docker \
+            --location="$$LOCATION" \
+            --project="$$PROJECT"
+        fi
+
+        echo "$${LOCATION}-docker.pkg.dev/$${PROJECT}/$${REPO}/$${IMAGE}:latest" > /workspace/.image_uri
+
+  # 2. Build & push Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        IMAGE_URI=$$(cat /workspace/.image_uri)
+        docker build -t "$$IMAGE_URI" ./gcp-pdf-converter-infra/app
+        docker push "$$IMAGE_URI"
+
+  # 3. Run deploy.sh using the same config
+  - name: 'gcr.io/google.com/cloudsdktool/google-cloud-cli:slim'
+    entrypoint: 'bash'
+    args:
+      - '-ceu'
+      - |
+        export PATH="/workspace/.bin:$$PATH"
         chmod +x gcp-pdf-converter-infra/scripts/deploy.sh
         ./gcp-pdf-converter-infra/scripts/deploy.sh "${_CONFIG}"
