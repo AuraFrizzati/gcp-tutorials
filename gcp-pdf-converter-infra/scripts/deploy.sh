@@ -34,14 +34,7 @@ if ! gcloud pubsub topics describe "$TOPIC" --project="$PROJECT" >/dev/null 2>&1
   gcloud pubsub topics create "$TOPIC" --project="$PROJECT"
 fi
 
-# --- 3. Grant GCS Service Agent Publish Permission ---
-GCS_SA=$(gcloud storage service-agent --project="$PROJECT")
-gcloud pubsub topics add-iam-policy-binding "$TOPIC" \
-  --project="$PROJECT" \
-  --member="serviceAccount:${GCS_SA}" \
-  --role="roles/pubsub.publisher" >/dev/null
-
-# --- 4. GCS OBJECT_FINALIZE Notification ---
+# --- 3. GCS OBJECT_FINALIZE Notification (also provisions GCS service agent & grants pubsub.publisher) ---
 EXISTING_NOTIF=$(gcloud storage buckets notifications list "gs://${UPLOAD_BUCKET}" --project="$PROJECT" 2>/dev/null | grep "topics/${TOPIC}" || true)
 if [ -z "$EXISTING_NOTIF" ]; then
   gcloud storage buckets notifications create "gs://${UPLOAD_BUCKET}" \
@@ -51,7 +44,7 @@ if [ -z "$EXISTING_NOTIF" ]; then
     --project="$PROJECT"
 fi
 
-# --- 5. Deploy Cloud Run Service ---
+# --- 4. Deploy Cloud Run Service ---
 gcloud run deploy "$SERVICE" \
   --project="$PROJECT" \
   --image="$IMAGE_URI" \
@@ -61,7 +54,7 @@ gcloud run deploy "$SERVICE" \
   --max-instances="$MAX_INST" \
   --set-env-vars="PROCESSED_BUCKET=${PROCESSED_BUCKET}"
 
-  # --- 6. Invoker Service Account & Pub/Sub Push Subscription ---
+# --- 5. Invoker Service Account & Pub/Sub Push Subscription ---
 if ! gcloud iam service-accounts describe "$INVOKER_SA" --project="$PROJECT" >/dev/null 2>&1; then
   gcloud iam service-accounts create "$INVOKER_SA_NAME" \
     --project="$PROJECT" \
