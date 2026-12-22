@@ -1,5 +1,5 @@
 substitutions:
-  _CONFIG: config/dev.yaml
+  _CONFIG: cp-pdf-converter-infra/config/dev.yaml
 
 options:
   logging: CLOUD_LOGGING_ONLY
