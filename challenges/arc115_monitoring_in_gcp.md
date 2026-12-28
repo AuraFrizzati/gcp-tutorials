@@ -23,4 +23,4 @@ For this challenge lab, a virtual machine (VM) instance named Instance Name has 
 > - **Key-based authentication**: Instead of just a password, SSH usually uses cryptographic key pairs (a public key on the VM and a private key on your machine/Cloud Shell) to prove your identity.
 > - **Remote command execution**: Once connected, you can run commands directly on the VM as if you were sitting right in front of it—or pass a single command remotely
 
-> [!NOTE 2]
+> [!NOTE2]
