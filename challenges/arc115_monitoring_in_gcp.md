@@ -11,10 +11,11 @@ For this challenge, you have been tasked with **installing** the **Cloud Monitor
 You need to:
 
 - **Install** the **Cloud Monitoring** and **Cloud Logging agents**.
-- Add an **uptime check** and **alert policy** for Apache Web Server.
-Create a dashboard and chart for the VM and Apache Web Server each.
-Create a log-based metric.
-For this challenge lab, a virtual machine (VM) instance named Instance Name has been configured that has Apache Web Server installed for you to complete the tasks.
+- Add an **uptime check** and **alert policy** for **Apache Web Server**.
+- Create a **dashboard** and **chart** for the **VM** and **Apache Web Server** each.
+- Create a **log-based metric**.
+
+For this challenge lab, a **virtual machine (VM) instance** named `Instance Name` has been configured that has **Apache Web Server installed** for you to complete the tasks.
 
 
 > [!NOTE]
@@ -24,3 +25,58 @@ For this challenge lab, a virtual machine (VM) instance named Instance Name has 
 > - **Remote command execution**: Once connected, you can run commands directly on the VM as if you were sitting right in front of it—or pass a single command remotely
 > ----------------------------------------------------------------------------
 > **Apache** (officially the **Apache HTTP Server**) is one of the most widely used **free**, **open-source** web servers in the world. Its job is to **sit on a computer** (like the VM in your lab), **listen for incoming requests from browsers** or **tools** like `curl`, and s**end back the requested website files** (HTML, images, CSS, etc.) over **HTTP** or **HTTPS**.
+
+
+## **Task 1. Install the Cloud Logging and Monitoring agents using Ops Agent**
+
+> [!NOTE]
+> With the Cloud Logging agent not yet installed, if you check for Apache Web Server logs in Cloud Logging, you will only see audit logs; no Apache Web Server logs (although Apache Web Server is configured on the VM instance). Similarly, if you try to check metrics for Apache Web Server in the Metric Explorer it will not show any data.
+
+For this task, you need to **install** the **Cloud Logging** and **Cloud Monitoring agents**.
+
+1. Connect to the VM instance `Instance Name` provisioned for you via **SSH** and **install the Ops agent**.
+2. You must **modify** the **agent's core configuration file** (`/etc/google-cloud-ops-agent/config.yaml`) to explicitly **enable** the **built-in Apache integration** for both **metrics** and **logging**.
+3. **Restart** the **agent service** after making your configuration adjustments and **send the traffic**.
+4. To **verify that the agent is working as expected, run:**
+
+```bash
+sudo systemctl status google-cloud-ops-agent"*"
+```
+
+(verify that the components "**Logging/Agent**" and "**Metrics/Agent**" are running)
+
+## **Task 2. Add an uptime check for Apache Web Server on the VM**
+
+For this task, you need to **verify** that your **VM** is **up and running**. To do this, **create** an **uptime check** with the **resource type** set to **URL**, using the **VM’s external IP address**.
+
+> [!NOTE]
+> The uptime check that you configure may take a while to become active. Continue with the lab, you can check the uptime results later.
+
+## **Task 3. Add an alert policy for Apache Web Server**
+
+1. Create an **alert policy** for **Apache Web Server traffic** that notifies you on your **personal email account** when the **traffic rate exceeds 3 KiB/s**.
+2. Connect to the instance via SSH and run the following command to **generate the traffic**:
+
+```bash
+timeout 120 bash -c -- 'while true; do curl localhost | grep -oP "<title>.*</title>"; sleep .1s;done '
+```
+
+3. **Monitor** the **alert policy** that you just created once the traffic rate exceeds 3 KiB/s you should receive an alert on your email id.
+
+> [!NOTE]
+> If you do not receive an email immediately, try to increase the load on the VM by executing the command in step 2 again.
+
+## **Task 4. Create a dashboard and charts for Apache Web Server on the VM**
+
+For this task, you need to **create** a **dashboard** that's **configured with charts**.
+
+1. Add the first **line chart** that has a **Resource metric filter**, **CPU load (1m)**, for the **VM**.
+2. Add a second **line chart** that has a **Resource metric filter**, **Requests**, for **Apache Web Server**.
+
+## **Task 5. Create a log-based metrics**
+
+- Next, **create** a **log based metric** that **filters** for the following values:
+    - **Resource Type** = `VM`
+    - **Logname** = `apache-access`
+    - **Text Payload** = `textPayload:"200"`
+- **Explore** the **log-based metrics** by selecting the metric `VM Instance > Apache > Workload/apache.requests`.
