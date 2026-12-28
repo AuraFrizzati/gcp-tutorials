@@ -24,3 +24,4 @@ For this challenge lab, a virtual machine (VM) instance named Instance Name has 
 > - **Remote command execution**: Once connected, you can run commands directly on the VM as if you were sitting right in front of it—or pass a single command remotely
 
 > [!NOTE2]
+> **Apache** (officially the **Apache HTTP Server**) is one of the most widely used **free**, **open-source** web servers in the world. Its job is to **sit on a computer** (like the VM in your lab), **listen for incoming requests from browsers** or **tools** like `curl`, and s**end back the requested website files** (HTML, images, CSS, etc.) over **HTTP** or **HTTPS**.
