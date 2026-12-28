@@ -80,7 +80,7 @@ echo "Project: ${PROJECT_ID} | Zone: ${ZONE} | VM: ${VM_NAME} (${EXTERNAL_IP})"
 # Task 1: Install Ops Agent & configure Apache monitoring
 # ---------------------------------------------------------
 
-gcloud compute ssh ${VM_NAME}" --zone="${ZONE}" --command='
+gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command='
   set -e
   if ! dpkg -s google-cloud-ops-agent >/dev/null 2>&1; then
     curl -sSO https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh
@@ -110,11 +110,11 @@ metrics:
       apache_pipeline:
         receivers:
           - apache
-EOF
+EOF'
 
   sudo systemctl restart google-cloud-ops-agent
   sudo systemctl status google-cloud-ops-agent --no-pager
-'
+
 ```
 
 
