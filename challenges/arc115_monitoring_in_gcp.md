@@ -113,7 +113,7 @@ metrics:
 EOF'
 
 gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command="sudo systemctl restart google-cloud-ops-agent && sudo systemctl status google-cloud-ops-agent --no-pager"
-gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command=  "sudo systemctl status google-cloud-ops-agent --no-pager"
+gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command="sudo systemctl status google-cloud-ops-agent --no-pager"
 ```
 
 
