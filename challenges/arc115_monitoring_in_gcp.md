@@ -173,7 +173,7 @@ cat <<EOF > channel.json
  "type": "email",
  "displayName": "${CHANNEL_DISPLAY_NAME}",
  "labels": {
-   "email_address": ${ALERT_EMAIL}
+   "email_address": "${ALERT_EMAIL}"
   }
 }
 EOF
