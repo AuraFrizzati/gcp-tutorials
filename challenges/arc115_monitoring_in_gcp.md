@@ -142,7 +142,7 @@ gcloud monitoring uptime create "${UPTIME_DISPLAY_NAME}" \
  --path="/" \
  --port="80" \
  --check-interval="60s" \
- --timeout="10s"
+ --timeout="10"
 ```
 
 </details>
