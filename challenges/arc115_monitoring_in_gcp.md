@@ -257,9 +257,9 @@ Click + Add widget → Line, pick VM Instance → Apache → Requests, click App
 # ---------------------------------------------------------
 # Task 5: Create Log-Based Metric
 # ---------------------------------------------------------
-gcloud logging metrics create "${METRIC_NAME}" \
+gcloud logging metrics create apache_200_responses \
   --description="Count of Apache HTTP 200 responses" \
-  --log-filter="resource.type=\"gce_instance\" AND logName=\"projects/${PROJECT_ID}/logs/apache_access\" AND httpRequest.status=200"
+  --log-filter='resource.type="gce_instance" AND logName="projects/qwiklabs-gcp-01-dd047a0a7474/logs/apache-access" AND textPayload:"200"'
 ```
 
 </details>
