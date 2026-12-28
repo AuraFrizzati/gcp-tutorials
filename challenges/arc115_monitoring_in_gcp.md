@@ -18,7 +18,6 @@ For this challenge lab, a virtual machine (VM) instance named Instance Name has 
 
 
 > [!NOTE]
-> 
 > **SSH** (**Secure Shell**) is a **network protocol** that lets you **securely connect to and control a remote computer** (like a Linux virtual machine in Google Cloud) over an **encrypted command-line connection**. In practice, it acts as a **secure tunnel** between your terminal and the remote machine:
 > - **Encrypted**: Everything you type (commands, passwords, output) is scrambled in transit so nobody on the network can eavesdrop.
 > - **Key-based authentication**: Instead of just a password, SSH usually uses cryptographic key pairs (a public key on the VM and a private key on your machine/Cloud Shell) to prove your identity.
