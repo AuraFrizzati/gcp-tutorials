@@ -53,8 +53,9 @@ sudo systemctl status google-cloud-ops-agent"*"
 
 ```bash
 # --- Configuration ---
-VM_NAME="apache-vm". # replace with the VM Instance Name provided by the lab
-ALERT_EMAIL="YOUR_EMAIL@example.com"   # Replace with your lab/personal email
+VM_NAME="apache-vm"                  # Replace with the VM instance name provided by the lab
+ALERT_EMAIL="YOUR_EMAIL@example.com" # Replace with your lab/personal email
+
 UPTIME_DISPLAY_NAME="Apache Uptime Check"
 CHANNEL_DISPLAY_NAME="Apache Alert Channel"
 POLICY_DISPLAY_NAME="Apache Network Traffic Alert"
@@ -110,14 +111,11 @@ metrics:
       apache_pipeline:
         receivers:
           - apache
-EOF'
-```
-```bash
-gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command="sudo systemctl restart google-cloud-ops-agent && sudo systemctl status google-cloud-ops-agent --no-pager"
-gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command="sudo systemctl status google-cloud-ops-agent --no-pager"
-```
+EOF
 
-
+  sudo systemctl restart google-cloud-ops-agent
+  sudo systemctl status google-cloud-ops-agent --no-pager | head -n 10
+'
 </details>
 
 
@@ -136,12 +134,12 @@ For this task, you need to **verify** that your **VM** is **up and running**. To
 # Task 2: Create an Uptime Check
 # ---------------------------------------------------------
 gcloud monitoring uptime create "${UPTIME_DISPLAY_NAME}" \
- --resource-type="uptime-url" \
- --resource-labels="host=${EXTERNAL_IP},project_id=${PROJECT_ID}" \
- --protocol="http" \
- --path="/" \
- --port="80" \
- --timeout="10"
+  --resource-type="uptime-url" \
+  --resource-labels="host=${EXTERNAL_IP},project_id=${PROJECT_ID}" \
+  --protocol="http" \
+  --path="/" \
+  --port="80" \
+  --timeout="10"
 ```
 
 </details>
@@ -171,7 +169,7 @@ timeout 120 bash -c -- 'while true; do curl localhost | grep -oP "<title>.*</tit
 cat <<EOF > channel.json
 {
   "type": "email",
-  "displayName": "Apache Alert Channel",
+  "displayName": "${CHANNEL_DISPLAY_NAME}",
   "labels": {
     "email_address": "${ALERT_EMAIL}"
   }
@@ -186,13 +184,13 @@ echo "Created channel: ${CHANNEL_NAME}"
 
 cat <<EOF > policy.json
 {
-  "displayName": "Apache Network Traffic Alert",
+  "displayName": "${POLICY_DISPLAY_NAME}",
   "combiner": "OR",
   "conditions": [
     {
-      "displayName": "VM Instance - Sent bytes > 3 KiB/s",
+      "displayName": "Apache - Traffic > 3 KiB/s",
       "conditionThreshold": {
-        "filter": "metric.type=\"compute.googleapis.com/instance/network/sent_bytes_count\" AND resource.type=\"gce_instance\" AND resource.labels.instance_id=\"${INSTANCE_ID}\"",
+        "filter": "metric.type=\"workload.googleapis.com/apache.traffic\" AND resource.type=\"gce_instance\"",
         "aggregations": [
           {
             "alignmentPeriod": "60s",
@@ -217,10 +215,8 @@ EOF
 
 gcloud alpha monitoring policies create --policy-from-file="policy.json"
 
-gcloud alpha monitoring policies create --policy-from-file="policy.json"
-
-echo ">>> Generating HTTP traffic from ${VM_NAME} (backgrounded for ~120s)..."
-gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command='nohup bash -c "timeout 120s bash -c '\''while true: do curl -s http://localhost > /dev/null; done '\''" >/dev/null 2>&1 &'
+echo ">>> Generating HTTP traffic on ${VM_NAME} (~120s)..."
+gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command='timeout 120 bash -c "while true; do curl -s localhost | grep -oP \"<title>.*</title>\"; sleep .1s; done"'
 ```
 
 </details>
@@ -235,70 +231,13 @@ For this task, you need to **create** a **dashboard** that's **configured with c
 <details>
 <summary> <strong>SOLUTION: TASK 4</strong> </summary>
 
-```bash
-# ---------------------------------------------------------
-# Task 4: Create Custom Monitoring Dashboard
-# ---------------------------------------------------------
-cat <<EOF > dashboard.json
-{
-  "displayName": "${DASHBOARD_DISPLAY_NAME}",
-  "gridLayout": {
-    "columns": "2",
-    "widgets": [
-      {
-        "title": "CPU load (1m)",
-        "xyChart": {
-          "dataSets": [
-            {
-              "timeSeriesQuery": {
-                "timeSeriesFilter": {
-                  "filter": "metric.type=\"agent.googleapis.com/cpu/load_1m\" AND resource.type=\"gce_instance\"",
-                  "aggregation": {
-                    "alignmentPeriod": "60s",
-                    "perSeriesAligner": "ALIGN_MEAN"
-                  }
-                }
-              },
-              "plotType": "LINE"
-            }
-          ],
-          "yAxis": {
-            "label": "Load",
-            "scale": "LINEAR"
-          }
-        }
-      },
-      {
-        "title": "Apache Requests",
-        "xyChart": {
-          "dataSets": [
-            {
-              "timeSeriesQuery": {
-                "timeSeriesFilter": {
-                  "filter": "metric.type=\"workload.googleapis.com/apache.requests\" AND resource.type=\"gce_instance\"",
-                  "aggregation": {
-                    "alignmentPeriod": "60s",
-                    "perSeriesAligner": "ALIGN_RATE"
-                  }
-                }
-              },
-              "plotType": "LINE"
-            }
-          ],
-          "yAxis": {
-            "label": "Requests/s",
-            "scale": "LINEAR"
-          }
-        }
-      }
-    ]
-  }
-}
-EOF
+Note: Create this one directly in the Console UI if the grader rejects the CLI gridLayout schema:
 
-gcloud monitoring dashboards create --config-from-file="dashboard.json"
-```
+Go to Monitoring → Dashboards → + Create Dashboard.
 
+Click + Add widget → Line, pick VM Instance → Cpu → CPU load (1m), click Apply, then Apply (top right).
+
+Click + Add widget → Line, pick VM Instance → Apache → Requests, click Apply, then Apply (top right).
 </details>
 
 ## **Task 5. Create a log-based metrics**
@@ -318,8 +257,8 @@ gcloud monitoring dashboards create --config-from-file="dashboard.json"
 # Task 5: Create Log-Based Metric
 # ---------------------------------------------------------
 gcloud logging metrics create "${METRIC_NAME}" \
- --description="Count of Apache HTTP 200 responses" \
- --log-filter='resource.type="gce_instance" AND logName:"apache-access" AND textPayload:"200"'
+  --description="Count of Apache HTTP 200 responses" \
+  --log-filter="resource.type=\"gce_instance\" AND logName=\"projects/${PROJECT_ID}/logs/apache_access\" AND httpRequest.status=200"
 ```
 
 </details>
