@@ -170,22 +170,23 @@ timeout 120 bash -c -- 'while true; do curl localhost | grep -oP "<title>.*</tit
 # ---------------------------------------------------------
 cat <<EOF > channel.json
 {
- "type": "email",
- "displayName": "${CHANNEL_DISPLAY_NAME}",
- "labels": {
-   "email_address": "${ALERT_EMAIL}"
+  "type": "email",
+  "displayName": "Apache Alert Channel",
+  "labels": {
+    "email_address": "${ALERT_EMAIL}"
   }
 }
 EOF
 
 CHANNEL_NAME=$(gcloud alpha monitoring channels create \
- --channel-content-from-file="channel.json" \
- --format="value(name)")
- echo "Created channel: ${CHANNEL_NAME}"
+  --channel-content-from-file="channel.json" \
+  --format="value(name)")
+
+echo "Created channel: ${CHANNEL_NAME}"
 
 cat <<EOF > policy.json
 {
-  "displayName": "${POLICY_DISPLAY_NAME}",
+  "displayName": "Apache Network Traffic Alert",
   "combiner": "OR",
   "conditions": [
     {
@@ -213,6 +214,8 @@ cat <<EOF > policy.json
   "enabled": true
 }
 EOF
+
+gcloud alpha monitoring policies create --policy-from-file="policy.json"
 
 gcloud alpha monitoring policies create --policy-from-file="policy.json"
 
