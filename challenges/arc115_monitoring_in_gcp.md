@@ -128,6 +128,26 @@ For this task, you need to **verify** that your **VM** is **up and running**. To
 > [!NOTE]
 > The uptime check that you configure may take a while to become active. Continue with the lab, you can check the uptime results later.
 
+<details>
+<summary> <strong>SOLUTION: TASK 2</strong> </summary>
+
+```bash
+# ---------------------------------------------------------
+# Task 2: Create an Uptime Check
+# ---------------------------------------------------------
+gcloud monitoring uptime create "${UPTIME_DISPLAY_NAME}" \
+ --resource-type="uptime-url" \
+ --resource-labels="host=${EXTERNAL_IP},project_id=${PROJECT_ID}" \
+ --protocol="http" \
+ --path="/" \
+ --port="80" \
+ --check-interval="60s" \
+ --timeout="10s"
+```
+
+</details>
+
+
 ## **Task 3. Add an alert policy for Apache Web Server**
 
 1. Create an **alert policy** for **Apache Web Server traffic** that notifies you on your **personal email account** when the **traffic rate exceeds 3 KiB/s**.
@@ -142,12 +162,142 @@ timeout 120 bash -c -- 'while true; do curl localhost | grep -oP "<title>.*</tit
 > [!NOTE]
 > If you do not receive an email immediately, try to increase the load on the VM by executing the command in step 2 again.
 
+<details>
+<summary> <strong>SOLUTION: TASK 3</strong> </summary>
+
+```bash
+# ---------------------------------------------------------
+# Task 3: Create Notification Channel, Alert Policy & Traffic
+# ---------------------------------------------------------
+cat <<EOF > channel.json
+{
+ "type": "email",
+ "displayName": "${CHANNEL_DISPLAY_NAME}",
+ "labels": {
+   "email_address": ${ALERT_EMAIL}
+  }
+}
+EOF
+
+CHANNEL_NAME=$(gcloud alpha monitoring channels create \
+ --channel-content-from-file="channel.json" \
+ --format="value(name)")
+ echo "Created channel: ${CHANNEL_NAME}"
+
+cat <<EOF > policy.json
+{
+  "displayName": "${POLICY_DISPLAY_NAME}",
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "VM Instance - Sent bytes > 3 KiB/s",
+      "conditionThreshold": {
+        "filter": "metric.type=\"compute.googleapis.com/instance/network/sent_bytes_count\" AND resource.type=\"gce_instance\" AND resource.labels.instance_id=\"${INSTANCE_ID}\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_RATE"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 3072,
+        "duration": "0s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ],
+  "notificationChannels": [
+    "${CHANNEL_NAME}"
+  ],
+  "enabled": true
+}
+EOF
+
+gcloud alpha monitoring policies create --policy-from-file="policy.json"
+
+echo ">>> Generating HTTP traffic from ${VM_NAME} (backgrounded for ~120s)..."
+gcloud compute ssh "${VM_NAME}" --zone="${ZONE}" --command='nohup bash -c "timeout 120s bash -c '\''while true: do curl -s http://localhost > /dev/null; done '\''" >/dev/null 2>&1 &'
+```
+
+</details>
+
 ## **Task 4. Create a dashboard and charts for Apache Web Server on the VM**
 
 For this task, you need to **create** a **dashboard** that's **configured with charts**.
 
 1. Add the first **line chart** that has a **Resource metric filter**, **CPU load (1m)**, for the **VM**.
 2. Add a second **line chart** that has a **Resource metric filter**, **Requests**, for **Apache Web Server**.
+
+<details>
+<summary> <strong>SOLUTION: TASK 4</strong> </summary>
+
+```bash
+# ---------------------------------------------------------
+# Task 4: Create Custom Monitoring Dashboard
+# ---------------------------------------------------------
+cat <<EOF > dashboard.json
+{
+  "displayName": "${DASHBOARD_DISPLAY_NAME}",
+  "gridLayout": {
+    "columns": "2",
+    "widgets": [
+      {
+        "title": "CPU load (1m)",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"agent.googleapis.com/cpu/load_1m\" AND resource.type=\"gce_instance\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_MEAN"
+                  }
+                }
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Load",
+            "scale": "LINEAR"
+          }
+        }
+      },
+      {
+        "title": "Apache Requests",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"workload.googleapis.com/apache.requests\" AND resource.type=\"gce_instance\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_RATE"
+                  }
+                }
+              },
+              "plotType": "LINE"
+            }
+          ],
+          "yAxis": {
+            "label": "Requests/s",
+            "scale": "LINEAR"
+          }
+        }
+      }
+    ]
+  }
+}
+EOF
+
+gcloud monitoring dashboards create --config-from-file="dashboard.json"
+```
+
+</details>
 
 ## **Task 5. Create a log-based metrics**
 
@@ -158,7 +308,19 @@ For this task, you need to **create** a **dashboard** that's **configured with c
 - **Explore** the **log-based metrics** by selecting the metric `VM Instance > Apache > Workload/apache.requests`.
 
 
+<details>
+<summary> <strong>SOLUTION: TASK 5</strong> </summary>
 
+```bash
+# ---------------------------------------------------------
+# Task 5: Create Log-Based Metric
+# ---------------------------------------------------------
+gcloud logging metrics create "${METRIC_NAME}" \
+ --description="Count of Apache HTTP 200 responses" \
+ --log-filter='resource.type="gce_instance" AND logName:"apache-access" AND textPayload:"200"'
+```
+
+</details>
 
 
 
