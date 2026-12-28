@@ -36,7 +36,7 @@ For this challenge lab, a **virtual machine (VM) instance** named `Instance Name
 
 For this task, you need to **install** the **Cloud Logging** and **Cloud Monitoring agents**.
 
-1. Connect to the VM instance `Instance Name` provisioned for you via **SSH** and **install the Ops agent**.
+1. **Connect to the VM** instance `Instance Name` provisioned for you via **SSH** and **install the Ops agent**.
 2. You must **modify** the **agent's core configuration file** (`/etc/google-cloud-ops-agent/config.yaml`) to explicitly **enable** the **built-in Apache integration** for both **metrics** and **logging**.
 3. **Restart** the **agent service** after making your configuration adjustments and **send the traffic**.
 4. To **verify that the agent is working as expected, run:**
@@ -71,6 +71,55 @@ echo "Project: ${PROJECT_ID} | Zone: ${ZONE} | VM: ${VM_NAME} (${EXTERNAL_IP})"
 
 
 </details>
+
+<details>
+<summary> <strong>SOLUTION: TASK 1</strong> </summary>
+
+```bash
+# ---------------------------------------------------------
+# Task 1: Install Ops Agent & configure Apache monitoring
+# ---------------------------------------------------------
+
+gcloud compute ssh ${VM_NAME}" --zone="${ZONE}" --command='
+  set -e
+  if ! dpkg -s google-cloud-ops-agent >/dev/null 2>&1; then
+    curl -sSO https://dl.google.com/cloudagents/add-google-cloud-ops-agent-repo.sh
+    sudo bash add-google-cloud-ops-agent-repo.sh --also-install
+  fi
+
+  sudo tee /etc/google-cloud-ops-agent/config.yaml > /dev/null <<EOF
+logging:
+  receivers:
+    apache_access:
+      type: apache_access
+    apache_error:
+      type: apache_error
+  service:
+    pipelines:
+      apache_pipeline:
+        receivers:
+          - apache_access
+          - apache_error
+metrics:
+  receivers:
+    apache:
+      type: apache
+      collection_interval: 60s
+  service:
+    pipelines:
+      apache_pipeline:
+        receivers:
+          - apache
+EOF
+
+  sudo systemctl restart google-cloud-ops-agent
+  sudo systemctl status google-cloud-ops-agent --no-pager
+'
+```
+
+
+</details>
+
 
 ## **Task 2. Add an uptime check for Apache Web Server on the VM**
 
