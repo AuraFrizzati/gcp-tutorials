@@ -141,7 +141,6 @@ gcloud monitoring uptime create "${UPTIME_DISPLAY_NAME}" \
  --protocol="http" \
  --path="/" \
  --port="80" \
- --check-interval="60s" \
  --timeout="10"
 ```
 
