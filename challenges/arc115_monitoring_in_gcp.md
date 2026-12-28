@@ -116,6 +116,7 @@ EOF
   sudo systemctl restart google-cloud-ops-agent
   sudo systemctl status google-cloud-ops-agent --no-pager | head -n 10
 '
+```
 </details>
 
 
