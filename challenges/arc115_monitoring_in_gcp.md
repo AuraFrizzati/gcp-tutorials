@@ -27,6 +27,8 @@ For this challenge lab, a **virtual machine (VM) instance** named `Instance Name
 > **Apache** (officially the **Apache HTTP Server**) is one of the most widely used **free**, **open-source** web servers in the world. Its job is to **sit on a computer** (like the VM in your lab), **listen for incoming requests from browsers** or **tools** like `curl`, and s**end back the requested website files** (HTML, images, CSS, etc.) over **HTTP** or **HTTPS**.
 
 
+
+
 ## **Task 1. Install the Cloud Logging and Monitoring agents using Ops Agent**
 
 > [!NOTE]
@@ -44,6 +46,31 @@ sudo systemctl status google-cloud-ops-agent"*"
 ```
 
 (verify that the components "**Logging/Agent**" and "**Metrics/Agent**" are running)
+
+
+<details>
+<summary> <strong>SOLUTION: CONFIGURATION SETUP</strong> </summary>
+
+```bash
+# --- Configuration ---
+VM_NAME="apache-vm". # replace with the VM Instance Name provided by the lab
+ALERT_EMAIL="YOUR_EMAIL@example.com"   # Replace with your lab/personal email
+UPTIME_DISPLAY_NAME="Apache Uptime Check"
+CHANNEL_DISPLAY_NAME="Apache Alert Channel"
+POLICY_DISPLAY_NAME="Apache Network Traffic Alert"
+DASHBOARD_DISPLAY_NAME="Apache & VM Monitoring Dashboard"
+METRIC_NAME="apache_200_responses"
+
+PROJECT_ID=$(gcloud config get-value project)
+ZONE=$(gcloud compute instances list --filter="name=${VM_NAME}" --format="value(zone)")
+INSTANCE_ID=$(gcloud compute instances describe "${VM_NAME}" --zone="${ZONE}" --format="value(id)")
+EXTERNAL_IP=$(gcloud compute instances describe "${VM_NAME}" --zone="${ZONE}" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+
+echo "Project: ${PROJECT_ID} | Zone: ${ZONE} | VM: ${VM_NAME} (${EXTERNAL_IP})"
+```
+
+
+</details>
 
 ## **Task 2. Add an uptime check for Apache Web Server on the VM**
 
@@ -80,3 +107,9 @@ For this task, you need to **create** a **dashboard** that's **configured with c
     - **Logname** = `apache-access`
     - **Text Payload** = `textPayload:"200"`
 - **Explore** the **log-based metrics** by selecting the metric `VM Instance > Apache > Workload/apache.requests`.
+
+
+
+
+
+
